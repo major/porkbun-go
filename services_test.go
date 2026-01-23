@@ -26,7 +26,7 @@ func TestDomainsService_List(t *testing.T) {
 				{"domain": "example.org", "status": "ACTIVE", "tld": "org"},
 			},
 		}
-		json.NewEncoder(w).Encode(resp)
+		_ = json.NewEncoder(w).Encode(resp)
 	}))
 	defer server.Close()
 
@@ -56,7 +56,7 @@ func TestDomainsService_GetNameServers(t *testing.T) {
 			"status": "SUCCESS",
 			"ns":     []string{"ns1.porkbun.com", "ns2.porkbun.com"},
 		}
-		json.NewEncoder(w).Encode(resp)
+		_ = json.NewEncoder(w).Encode(resp)
 	}))
 	defer server.Close()
 
@@ -76,7 +76,7 @@ func TestDomainsService_UpdateNameServers(t *testing.T) {
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var body map[string]any
-		json.NewDecoder(r.Body).Decode(&body)
+		_ = json.NewDecoder(r.Body).Decode(&body)
 
 		ns, ok := body["ns"].([]any)
 		if !ok || len(ns) != 2 {
@@ -84,7 +84,7 @@ func TestDomainsService_UpdateNameServers(t *testing.T) {
 		}
 
 		resp := map[string]any{"status": "SUCCESS"}
-		json.NewEncoder(w).Encode(resp)
+		_ = json.NewEncoder(w).Encode(resp)
 	}))
 	defer server.Close()
 
@@ -105,7 +105,7 @@ func TestDomainsService_GetURLForwarding(t *testing.T) {
 				{"id": "1", "subdomain": "www", "location": "https://example.com", "type": "permanent"},
 			},
 		}
-		json.NewEncoder(w).Encode(resp)
+		_ = json.NewEncoder(w).Encode(resp)
 	}))
 	defer server.Close()
 
@@ -125,14 +125,14 @@ func TestDomainsService_AddURLForward(t *testing.T) {
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var body map[string]any
-		json.NewDecoder(r.Body).Decode(&body)
+		_ = json.NewDecoder(r.Body).Decode(&body)
 
 		if body["location"] != "https://target.com" {
 			t.Errorf("unexpected location: %v", body["location"])
 		}
 
 		resp := map[string]any{"status": "SUCCESS"}
-		json.NewEncoder(w).Encode(resp)
+		_ = json.NewEncoder(w).Encode(resp)
 	}))
 	defer server.Close()
 
@@ -158,7 +158,7 @@ func TestDomainsService_DeleteURLForward(t *testing.T) {
 		}
 
 		resp := map[string]any{"status": "SUCCESS"}
-		json.NewEncoder(w).Encode(resp)
+		_ = json.NewEncoder(w).Encode(resp)
 	}))
 	defer server.Close()
 
@@ -182,7 +182,7 @@ func TestDomainsService_GlueRecords(t *testing.T) {
 					{"ns1.example.com", map[string]any{"v4": []string{"1.2.3.4"}, "v6": []string{"2001:db8::1"}}},
 				},
 			}
-			json.NewEncoder(w).Encode(resp)
+			_ = json.NewEncoder(w).Encode(resp)
 		}))
 		defer server.Close()
 
@@ -208,7 +208,7 @@ func TestDomainsService_GlueRecords(t *testing.T) {
 
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			resp := map[string]any{"status": "SUCCESS"}
-			json.NewEncoder(w).Encode(resp)
+			_ = json.NewEncoder(w).Encode(resp)
 		}))
 		defer server.Close()
 
@@ -224,7 +224,7 @@ func TestDomainsService_GlueRecords(t *testing.T) {
 
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			resp := map[string]any{"status": "SUCCESS"}
-			json.NewEncoder(w).Encode(resp)
+			_ = json.NewEncoder(w).Encode(resp)
 		}))
 		defer server.Close()
 
@@ -240,7 +240,7 @@ func TestDomainsService_GlueRecords(t *testing.T) {
 
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			resp := map[string]any{"status": "SUCCESS"}
-			json.NewEncoder(w).Encode(resp)
+			_ = json.NewEncoder(w).Encode(resp)
 		}))
 		defer server.Close()
 
@@ -262,7 +262,7 @@ func TestDNSSECService_Get(t *testing.T) {
 				"1": map[string]string{"keyTag": "12345", "alg": "13", "digestType": "2", "digest": "abc123"},
 			},
 		}
-		json.NewEncoder(w).Encode(resp)
+		_ = json.NewEncoder(w).Encode(resp)
 	}))
 	defer server.Close()
 
@@ -285,14 +285,14 @@ func TestDNSSECService_Create(t *testing.T) {
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var body map[string]any
-		json.NewDecoder(r.Body).Decode(&body)
+		_ = json.NewDecoder(r.Body).Decode(&body)
 
 		if body["keyTag"] != "12345" {
 			t.Errorf("unexpected keyTag: %v", body["keyTag"])
 		}
 
 		resp := map[string]any{"status": "SUCCESS"}
-		json.NewEncoder(w).Encode(resp)
+		_ = json.NewEncoder(w).Encode(resp)
 	}))
 	defer server.Close()
 
@@ -317,7 +317,7 @@ func TestDNSSECService_Delete(t *testing.T) {
 		}
 
 		resp := map[string]any{"status": "SUCCESS"}
-		json.NewEncoder(w).Encode(resp)
+		_ = json.NewEncoder(w).Encode(resp)
 	}))
 	defer server.Close()
 
@@ -342,7 +342,7 @@ func TestSSLService_Retrieve(t *testing.T) {
 			"privatekey":       "-----BEGIN PRIVATE KEY-----\ntest\n-----END PRIVATE KEY-----",
 			"publickey":        "-----BEGIN PUBLIC KEY-----\ntest\n-----END PUBLIC KEY-----",
 		}
-		json.NewEncoder(w).Encode(resp)
+		_ = json.NewEncoder(w).Encode(resp)
 	}))
 	defer server.Close()
 
@@ -378,7 +378,7 @@ func TestGetPricing(t *testing.T) {
 				"org": map[string]string{"registration": "10.11", "renewal": "10.11", "transfer": "10.11"},
 			},
 		}
-		json.NewEncoder(w).Encode(resp)
+		_ = json.NewEncoder(w).Encode(resp)
 	}))
 	defer server.Close()
 
@@ -405,7 +405,7 @@ func TestDNSService_Get(t *testing.T) {
 				{"id": "123", "name": "example.com", "type": "A", "content": "1.2.3.4"},
 			},
 		}
-		json.NewEncoder(w).Encode(resp)
+		_ = json.NewEncoder(w).Encode(resp)
 	}))
 	defer server.Close()
 
@@ -435,7 +435,7 @@ func TestDNSService_GetByNameType(t *testing.T) {
 				"status":  "SUCCESS",
 				"records": []map[string]string{},
 			}
-			json.NewEncoder(w).Encode(resp)
+			_ = json.NewEncoder(w).Encode(resp)
 		}))
 		defer server.Close()
 
@@ -458,7 +458,7 @@ func TestDNSService_GetByNameType(t *testing.T) {
 				"status":  "SUCCESS",
 				"records": []map[string]string{},
 			}
-			json.NewEncoder(w).Encode(resp)
+			_ = json.NewEncoder(w).Encode(resp)
 		}))
 		defer server.Close()
 
@@ -479,7 +479,7 @@ func TestDNSService_Edit(t *testing.T) {
 		}
 
 		resp := map[string]any{"status": "SUCCESS"}
-		json.NewEncoder(w).Encode(resp)
+		_ = json.NewEncoder(w).Encode(resp)
 	}))
 	defer server.Close()
 
@@ -500,7 +500,7 @@ func TestDNSService_EditByNameType(t *testing.T) {
 		}
 
 		resp := map[string]any{"status": "SUCCESS"}
-		json.NewEncoder(w).Encode(resp)
+		_ = json.NewEncoder(w).Encode(resp)
 	}))
 	defer server.Close()
 
@@ -525,7 +525,7 @@ func TestDNSService_DeleteByNameType(t *testing.T) {
 		}
 
 		resp := map[string]any{"status": "SUCCESS"}
-		json.NewEncoder(w).Encode(resp)
+		_ = json.NewEncoder(w).Encode(resp)
 	}))
 	defer server.Close()
 

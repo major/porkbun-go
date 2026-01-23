@@ -261,7 +261,7 @@ func (c *Client) doOnce(ctx context.Context, path string, body any, result any, 
 	if err != nil {
 		return fmt.Errorf("execute request: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	respBody, err := io.ReadAll(resp.Body)
 	if err != nil {
@@ -334,33 +334,24 @@ func (c *Client) checkResponse(statusCode int, resp *apiResponse) error {
 }
 
 func isNonRetryableError(err error) bool {
-	var authErr *AuthenticationError
-	var notFoundErr *NotFoundError
-	var rateLimitErr *RateLimitError
-	var validationErr *ValidationError
-
-	return err != nil && (
-	// Client errors should not be retried
-	(func() bool {
-		var e *Error
-		if ok := (err != nil) && (func() bool {
-			for inner := err; inner != nil; inner = unwrapError(inner) {
-				if typed, ok := inner.(*Error); ok {
-					e = typed
-					return true
-				}
-			}
-			return false
-		})(); ok {
-			return e.StatusCode >= 400 && e.StatusCode < 500
-		}
+	if err == nil {
 		return false
-	})() ||
-		// Specific error types that should not be retried
-		isErrorType(err, &authErr) ||
-		isErrorType(err, &notFoundErr) ||
-		isErrorType(err, &rateLimitErr) ||
-		isErrorType(err, &validationErr))
+	}
+
+	// Check for 4xx HTTP status codes
+	for e := err; e != nil; e = unwrapError(e) {
+		if typed, ok := e.(*Error); ok {
+			if typed.StatusCode >= 400 && typed.StatusCode < 500 {
+				return true
+			}
+		}
+	}
+
+	// Specific error types that should not be retried
+	return isErrorType[*AuthenticationError](err) ||
+		isErrorType[*NotFoundError](err) ||
+		isErrorType[*RateLimitError](err) ||
+		isErrorType[*ValidationError](err)
 }
 
 func unwrapError(err error) error {
@@ -370,7 +361,7 @@ func unwrapError(err error) error {
 	return nil
 }
 
-func isErrorType[T any](err error, target *T) bool {
+func isErrorType[T any](err error) bool {
 	for e := err; e != nil; e = unwrapError(e) {
 		if _, ok := e.(T); ok {
 			return true
