@@ -1,3 +1,5 @@
+version: "2"
+
 run:
   timeout: 5m
 
@@ -15,11 +17,10 @@ linters:
     - unconvert
     - unparam
 
-linters-settings:
+settings:
   goimports:
     local-prefixes: github.com/major/porkbun-go
 
 issues:
-  exclude-use-default: false
   max-issues-per-linter: 0
   max-same-issues: 0
