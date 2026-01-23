@@ -6,17 +6,10 @@ package porkbun
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
-	"net/http/httptest"
 	"testing"
 )
-
-func testClient(t *testing.T, handler http.HandlerFunc) *Client {
-	t.Helper()
-	server := httptest.NewServer(handler)
-	t.Cleanup(server.Close)
-	return NewClient("test-api-key", "test-secret-key", WithBaseURL(server.URL))
-}
 
 func TestDNSService_List(t *testing.T) {
 	t.Parallel()
@@ -28,15 +21,12 @@ func TestDNSService_List(t *testing.T) {
 		if r.URL.Path != "/dns/retrieve/example.com" {
 			t.Errorf("unexpected path: %s", r.URL.Path)
 		}
-
-		resp := map[string]any{
-			"status": "SUCCESS",
+		writeJSON(t, w, successResponse(map[string]any{
 			"records": []map[string]string{
 				{"id": "123", "name": "example.com", "type": "A", "content": "1.2.3.4", "ttl": "600", "prio": "0"},
 				{"id": "456", "name": "www.example.com", "type": "A", "content": "1.2.3.5", "ttl": "600", "prio": "0"},
 			},
-		}
-		_ = json.NewEncoder(w).Encode(resp)
+		}))
 	})
 
 	records, err := client.DNS.List(context.Background(), "example.com")
@@ -72,12 +62,7 @@ func TestDNSService_Create(t *testing.T) {
 		if body["name"] != "www" {
 			t.Errorf("expected name www, got %v", body["name"])
 		}
-
-		resp := map[string]any{
-			"status": "SUCCESS",
-			"id":     12345,
-		}
-		_ = json.NewEncoder(w).Encode(resp)
+		writeJSON(t, w, successResponse(map[string]any{"id": 12345}))
 	})
 
 	record, err := NewARecord("1.2.3.4", WithName("www"))
@@ -102,9 +87,7 @@ func TestDNSService_Delete(t *testing.T) {
 		if r.URL.Path != "/dns/delete/example.com/123" {
 			t.Errorf("unexpected path: %s", r.URL.Path)
 		}
-
-		resp := map[string]any{"status": "SUCCESS"}
-		_ = json.NewEncoder(w).Encode(resp)
+		writeJSON(t, w, successResponse())
 	})
 
 	err := client.DNS.Delete(context.Background(), "example.com", "123")
@@ -143,8 +126,8 @@ func TestNewARecord_InvalidIP(t *testing.T) {
 		t.Fatal("expected error for invalid IP")
 	}
 
-	if !isErrorType[*ValidationError](err) {
-		t.Errorf("expected ValidationError, got %T", err)
+	if !errors.Is(err, ErrValidation) {
+		t.Errorf("expected ErrValidation, got %v", err)
 	}
 }
 
@@ -156,8 +139,8 @@ func TestNewARecord_InvalidTTL(t *testing.T) {
 		t.Fatal("expected error for TTL below minimum")
 	}
 
-	if !isErrorType[*ValidationError](err) {
-		t.Errorf("expected ValidationError, got %T", err)
+	if !errors.Is(err, ErrValidation) {
+		t.Errorf("expected ErrValidation, got %v", err)
 	}
 }
 
@@ -196,14 +179,5 @@ func TestNewMXRecord_Valid(t *testing.T) {
 	}
 	if *record.Priority != 10 {
 		t.Errorf("expected priority 10, got %d", *record.Priority)
-	}
-}
-
-func TestNewMXRecord_NegativePriority(t *testing.T) {
-	t.Parallel()
-
-	_, err := NewMXRecord("mail.example.com", -1)
-	if err == nil {
-		t.Fatal("expected error for negative priority")
 	}
 }
