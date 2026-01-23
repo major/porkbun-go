@@ -41,6 +41,26 @@ type DNSRecord struct {
 	Notes    string     `json:"notes,omitempty"`
 }
 
+func (r *DNSRecord) toAPIBody() map[string]any {
+	body := map[string]any{
+		"type":    r.Type,
+		"content": r.Content,
+	}
+	if r.Name != "" {
+		body["name"] = r.Name
+	}
+	if r.TTL > 0 {
+		body["ttl"] = fmt.Sprintf("%d", r.TTL)
+	}
+	if r.Priority != nil {
+		body["prio"] = fmt.Sprintf("%d", *r.Priority)
+	}
+	if r.Notes != "" {
+		body["notes"] = r.Notes
+	}
+	return body
+}
+
 // DNSRecordResponse represents a DNS record returned by the API.
 type DNSRecordResponse struct {
 	ID       string `json:"id"`
@@ -89,17 +109,11 @@ func NewAAAARecord(content string, opts ...RecordOption) (*DNSRecord, error) {
 
 // NewMXRecord creates a validated MX record.
 func NewMXRecord(content string, priority int, opts ...RecordOption) (*DNSRecord, error) {
-	if content == "" {
-		return nil, &ValidationError{
-			Err:   &Error{Message: "MX record content (mail server) cannot be empty"},
-			Field: "content",
-		}
+	if err := validateContentNotEmpty(RecordTypeMX, content); err != nil {
+		return nil, err
 	}
-	if priority < 0 {
-		return nil, &ValidationError{
-			Err:   &Error{Message: fmt.Sprintf("priority must be non-negative, got %d", priority)},
-			Field: "priority",
-		}
+	if err := validatePriority(priority); err != nil {
+		return nil, err
 	}
 	return newRecord(RecordTypeMX, content, &priority, opts)
 }
@@ -111,33 +125,24 @@ func NewTXTRecord(content string, opts ...RecordOption) (*DNSRecord, error) {
 
 // NewCNAMERecord creates a validated CNAME record.
 func NewCNAMERecord(content string, opts ...RecordOption) (*DNSRecord, error) {
-	if content == "" {
-		return nil, &ValidationError{
-			Err:   &Error{Message: "CNAME record content (target) cannot be empty"},
-			Field: "content",
-		}
+	if err := validateContentNotEmpty(RecordTypeCNAME, content); err != nil {
+		return nil, err
 	}
 	return newRecord(RecordTypeCNAME, content, nil, opts)
 }
 
 // NewALIASRecord creates a validated ALIAS record.
 func NewALIASRecord(content string, opts ...RecordOption) (*DNSRecord, error) {
-	if content == "" {
-		return nil, &ValidationError{
-			Err:   &Error{Message: "ALIAS record content (target) cannot be empty"},
-			Field: "content",
-		}
+	if err := validateContentNotEmpty(RecordTypeALIAS, content); err != nil {
+		return nil, err
 	}
 	return newRecord(RecordTypeALIAS, content, nil, opts)
 }
 
 // NewNSRecord creates a validated NS record.
 func NewNSRecord(content string, opts ...RecordOption) (*DNSRecord, error) {
-	if content == "" {
-		return nil, &ValidationError{
-			Err:   &Error{Message: "NS record content (nameserver) cannot be empty"},
-			Field: "content",
-		}
+	if err := validateContentNotEmpty(RecordTypeNS, content); err != nil {
+		return nil, err
 	}
 	return newRecord(RecordTypeNS, content, nil, opts)
 }
@@ -145,28 +150,19 @@ func NewNSRecord(content string, opts ...RecordOption) (*DNSRecord, error) {
 // NewSRVRecord creates a validated SRV record.
 // Content format: "weight port target" (e.g., "5 5060 sipserver.example.com")
 func NewSRVRecord(content string, priority int, opts ...RecordOption) (*DNSRecord, error) {
-	if content == "" {
-		return nil, &ValidationError{
-			Err:   &Error{Message: "SRV record content cannot be empty"},
-			Field: "content",
-		}
+	if err := validateContentNotEmpty(RecordTypeSRV, content); err != nil {
+		return nil, err
 	}
-	if priority < 0 {
-		return nil, &ValidationError{
-			Err:   &Error{Message: fmt.Sprintf("priority must be non-negative, got %d", priority)},
-			Field: "priority",
-		}
+	if err := validatePriority(priority); err != nil {
+		return nil, err
 	}
 	return newRecord(RecordTypeSRV, content, &priority, opts)
 }
 
 // NewTLSARecord creates a validated TLSA record for DANE.
 func NewTLSARecord(content string, opts ...RecordOption) (*DNSRecord, error) {
-	if content == "" {
-		return nil, &ValidationError{
-			Err:   &Error{Message: "TLSA record content cannot be empty"},
-			Field: "content",
-		}
+	if err := validateContentNotEmpty(RecordTypeTLSA, content); err != nil {
+		return nil, err
 	}
 	return newRecord(RecordTypeTLSA, content, nil, opts)
 }
@@ -174,45 +170,30 @@ func NewTLSARecord(content string, opts ...RecordOption) (*DNSRecord, error) {
 // NewCAARecord creates a validated CAA record.
 // Content format: 'flags tag "value"' (e.g., '0 issue "letsencrypt.org"')
 func NewCAARecord(content string, opts ...RecordOption) (*DNSRecord, error) {
-	if content == "" {
-		return nil, &ValidationError{
-			Err:   &Error{Message: "CAA record content cannot be empty"},
-			Field: "content",
-		}
+	if err := validateContentNotEmpty(RecordTypeCAA, content); err != nil {
+		return nil, err
 	}
 	return newRecord(RecordTypeCAA, content, nil, opts)
 }
 
 // NewHTTPSRecord creates a validated HTTPS record.
 func NewHTTPSRecord(content string, priority int, opts ...RecordOption) (*DNSRecord, error) {
-	if content == "" {
-		return nil, &ValidationError{
-			Err:   &Error{Message: "HTTPS record content cannot be empty"},
-			Field: "content",
-		}
+	if err := validateContentNotEmpty(RecordTypeHTTPS, content); err != nil {
+		return nil, err
 	}
-	if priority < 0 {
-		return nil, &ValidationError{
-			Err:   &Error{Message: fmt.Sprintf("priority must be non-negative, got %d", priority)},
-			Field: "priority",
-		}
+	if err := validatePriority(priority); err != nil {
+		return nil, err
 	}
 	return newRecord(RecordTypeHTTPS, content, &priority, opts)
 }
 
 // NewSVCBRecord creates a validated SVCB record.
 func NewSVCBRecord(content string, priority int, opts ...RecordOption) (*DNSRecord, error) {
-	if content == "" {
-		return nil, &ValidationError{
-			Err:   &Error{Message: "SVCB record content cannot be empty"},
-			Field: "content",
-		}
+	if err := validateContentNotEmpty(RecordTypeSVCB, content); err != nil {
+		return nil, err
 	}
-	if priority < 0 {
-		return nil, &ValidationError{
-			Err:   &Error{Message: fmt.Sprintf("priority must be non-negative, got %d", priority)},
-			Field: "priority",
-		}
+	if err := validatePriority(priority); err != nil {
+		return nil, err
 	}
 	return newRecord(RecordTypeSVCB, content, &priority, opts)
 }
@@ -220,11 +201,8 @@ func NewSVCBRecord(content string, priority int, opts ...RecordOption) (*DNSReco
 // NewSSHFPRecord creates a validated SSHFP record.
 // Content format: "algorithm fingerprint_type fingerprint"
 func NewSSHFPRecord(content string, opts ...RecordOption) (*DNSRecord, error) {
-	if content == "" {
-		return nil, &ValidationError{
-			Err:   &Error{Message: "SSHFP record content cannot be empty"},
-			Field: "content",
-		}
+	if err := validateContentNotEmpty(RecordTypeSSHFP, content); err != nil {
+		return nil, err
 	}
 	return newRecord(RecordTypeSSHFP, content, nil, opts)
 }
@@ -259,6 +237,26 @@ func validateTTL(ttl int) error {
 		return &ValidationError{
 			Err:   &Error{Message: fmt.Sprintf("TTL must be at least %d seconds, got %d", minTTL, ttl)},
 			Field: "ttl",
+		}
+	}
+	return nil
+}
+
+func validateContentNotEmpty(recordType RecordType, content string) error {
+	if content == "" {
+		return &ValidationError{
+			Err:   &Error{Message: fmt.Sprintf("%s record content cannot be empty", recordType)},
+			Field: "content",
+		}
+	}
+	return nil
+}
+
+func validatePriority(priority int) error {
+	if priority < 0 {
+		return &ValidationError{
+			Err:   &Error{Message: fmt.Sprintf("priority must be non-negative, got %d", priority)},
+			Field: "priority",
 		}
 	}
 	return nil
