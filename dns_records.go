@@ -72,21 +72,7 @@ func NewARecord(content string, opts ...RecordOption) (*DNSRecord, error) {
 			Field: "content",
 		}
 	}
-
-	r := &DNSRecord{
-		Type:    RecordTypeA,
-		Content: content,
-		TTL:     minTTL,
-	}
-	for _, opt := range opts {
-		opt(r)
-	}
-
-	if err := validateTTL(r.TTL); err != nil {
-		return nil, err
-	}
-
-	return r, nil
+	return newRecord(RecordTypeA, content, nil, opts)
 }
 
 // NewAAAARecord creates a validated AAAA record (IPv6).
@@ -98,21 +84,7 @@ func NewAAAARecord(content string, opts ...RecordOption) (*DNSRecord, error) {
 			Field: "content",
 		}
 	}
-
-	r := &DNSRecord{
-		Type:    RecordTypeAAAA,
-		Content: content,
-		TTL:     minTTL,
-	}
-	for _, opt := range opts {
-		opt(r)
-	}
-
-	if err := validateTTL(r.TTL); err != nil {
-		return nil, err
-	}
-
-	return r, nil
+	return newRecord(RecordTypeAAAA, content, nil, opts)
 }
 
 // NewMXRecord creates a validated MX record.
@@ -129,40 +101,12 @@ func NewMXRecord(content string, priority int, opts ...RecordOption) (*DNSRecord
 			Field: "priority",
 		}
 	}
-
-	r := &DNSRecord{
-		Type:     RecordTypeMX,
-		Content:  content,
-		TTL:      minTTL,
-		Priority: &priority,
-	}
-	for _, opt := range opts {
-		opt(r)
-	}
-
-	if err := validateTTL(r.TTL); err != nil {
-		return nil, err
-	}
-
-	return r, nil
+	return newRecord(RecordTypeMX, content, &priority, opts)
 }
 
 // NewTXTRecord creates a validated TXT record.
 func NewTXTRecord(content string, opts ...RecordOption) (*DNSRecord, error) {
-	r := &DNSRecord{
-		Type:    RecordTypeTXT,
-		Content: content,
-		TTL:     minTTL,
-	}
-	for _, opt := range opts {
-		opt(r)
-	}
-
-	if err := validateTTL(r.TTL); err != nil {
-		return nil, err
-	}
-
-	return r, nil
+	return newRecord(RecordTypeTXT, content, nil, opts)
 }
 
 // NewCNAMERecord creates a validated CNAME record.
@@ -173,21 +117,7 @@ func NewCNAMERecord(content string, opts ...RecordOption) (*DNSRecord, error) {
 			Field: "content",
 		}
 	}
-
-	r := &DNSRecord{
-		Type:    RecordTypeCNAME,
-		Content: content,
-		TTL:     minTTL,
-	}
-	for _, opt := range opts {
-		opt(r)
-	}
-
-	if err := validateTTL(r.TTL); err != nil {
-		return nil, err
-	}
-
-	return r, nil
+	return newRecord(RecordTypeCNAME, content, nil, opts)
 }
 
 // NewALIASRecord creates a validated ALIAS record.
@@ -198,21 +128,7 @@ func NewALIASRecord(content string, opts ...RecordOption) (*DNSRecord, error) {
 			Field: "content",
 		}
 	}
-
-	r := &DNSRecord{
-		Type:    RecordTypeALIAS,
-		Content: content,
-		TTL:     minTTL,
-	}
-	for _, opt := range opts {
-		opt(r)
-	}
-
-	if err := validateTTL(r.TTL); err != nil {
-		return nil, err
-	}
-
-	return r, nil
+	return newRecord(RecordTypeALIAS, content, nil, opts)
 }
 
 // NewNSRecord creates a validated NS record.
@@ -223,21 +139,7 @@ func NewNSRecord(content string, opts ...RecordOption) (*DNSRecord, error) {
 			Field: "content",
 		}
 	}
-
-	r := &DNSRecord{
-		Type:    RecordTypeNS,
-		Content: content,
-		TTL:     minTTL,
-	}
-	for _, opt := range opts {
-		opt(r)
-	}
-
-	if err := validateTTL(r.TTL); err != nil {
-		return nil, err
-	}
-
-	return r, nil
+	return newRecord(RecordTypeNS, content, nil, opts)
 }
 
 // NewSRVRecord creates a validated SRV record.
@@ -255,22 +157,7 @@ func NewSRVRecord(content string, priority int, opts ...RecordOption) (*DNSRecor
 			Field: "priority",
 		}
 	}
-
-	r := &DNSRecord{
-		Type:     RecordTypeSRV,
-		Content:  content,
-		TTL:      minTTL,
-		Priority: &priority,
-	}
-	for _, opt := range opts {
-		opt(r)
-	}
-
-	if err := validateTTL(r.TTL); err != nil {
-		return nil, err
-	}
-
-	return r, nil
+	return newRecord(RecordTypeSRV, content, &priority, opts)
 }
 
 // NewTLSARecord creates a validated TLSA record for DANE.
@@ -281,21 +168,7 @@ func NewTLSARecord(content string, opts ...RecordOption) (*DNSRecord, error) {
 			Field: "content",
 		}
 	}
-
-	r := &DNSRecord{
-		Type:    RecordTypeTLSA,
-		Content: content,
-		TTL:     minTTL,
-	}
-	for _, opt := range opts {
-		opt(r)
-	}
-
-	if err := validateTTL(r.TTL); err != nil {
-		return nil, err
-	}
-
-	return r, nil
+	return newRecord(RecordTypeTLSA, content, nil, opts)
 }
 
 // NewCAARecord creates a validated CAA record.
@@ -307,21 +180,7 @@ func NewCAARecord(content string, opts ...RecordOption) (*DNSRecord, error) {
 			Field: "content",
 		}
 	}
-
-	r := &DNSRecord{
-		Type:    RecordTypeCAA,
-		Content: content,
-		TTL:     minTTL,
-	}
-	for _, opt := range opts {
-		opt(r)
-	}
-
-	if err := validateTTL(r.TTL); err != nil {
-		return nil, err
-	}
-
-	return r, nil
+	return newRecord(RecordTypeCAA, content, nil, opts)
 }
 
 // NewHTTPSRecord creates a validated HTTPS record.
@@ -338,22 +197,7 @@ func NewHTTPSRecord(content string, priority int, opts ...RecordOption) (*DNSRec
 			Field: "priority",
 		}
 	}
-
-	r := &DNSRecord{
-		Type:     RecordTypeHTTPS,
-		Content:  content,
-		TTL:      minTTL,
-		Priority: &priority,
-	}
-	for _, opt := range opts {
-		opt(r)
-	}
-
-	if err := validateTTL(r.TTL); err != nil {
-		return nil, err
-	}
-
-	return r, nil
+	return newRecord(RecordTypeHTTPS, content, &priority, opts)
 }
 
 // NewSVCBRecord creates a validated SVCB record.
@@ -370,22 +214,7 @@ func NewSVCBRecord(content string, priority int, opts ...RecordOption) (*DNSReco
 			Field: "priority",
 		}
 	}
-
-	r := &DNSRecord{
-		Type:     RecordTypeSVCB,
-		Content:  content,
-		TTL:      minTTL,
-		Priority: &priority,
-	}
-	for _, opt := range opts {
-		opt(r)
-	}
-
-	if err := validateTTL(r.TTL); err != nil {
-		return nil, err
-	}
-
-	return r, nil
+	return newRecord(RecordTypeSVCB, content, &priority, opts)
 }
 
 // NewSSHFPRecord creates a validated SSHFP record.
@@ -397,21 +226,7 @@ func NewSSHFPRecord(content string, opts ...RecordOption) (*DNSRecord, error) {
 			Field: "content",
 		}
 	}
-
-	r := &DNSRecord{
-		Type:    RecordTypeSSHFP,
-		Content: content,
-		TTL:     minTTL,
-	}
-	for _, opt := range opts {
-		opt(r)
-	}
-
-	if err := validateTTL(r.TTL); err != nil {
-		return nil, err
-	}
-
-	return r, nil
+	return newRecord(RecordTypeSSHFP, content, nil, opts)
 }
 
 // RecordOption configures a DNS record.
@@ -447,4 +262,22 @@ func validateTTL(ttl int) error {
 		}
 	}
 	return nil
+}
+
+// newRecord creates a DNSRecord with common initialization, applies options, and validates TTL.
+// This is the shared implementation for all New*Record constructors.
+func newRecord(recordType RecordType, content string, priority *int, opts []RecordOption) (*DNSRecord, error) {
+	r := &DNSRecord{
+		Type:     recordType,
+		Content:  content,
+		TTL:      minTTL,
+		Priority: priority,
+	}
+	for _, opt := range opts {
+		opt(r)
+	}
+	if err := validateTTL(r.TTL); err != nil {
+		return nil, err
+	}
+	return r, nil
 }
