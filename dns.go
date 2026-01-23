@@ -70,34 +70,15 @@ func (s *DNSService) GetByNameType(ctx context.Context, domain string, recordTyp
 //
 // Porkbun API docs: https://porkbun.com/api/json/v3/documentation#DNS%20Create%20Record
 func (s *DNSService) Create(ctx context.Context, domain string, record *DNSRecord) (string, error) {
-	body := map[string]any{
-		"type":    record.Type,
-		"content": record.Content,
-	}
-
-	if record.Name != "" {
-		body["name"] = record.Name
-	}
-	if record.TTL > 0 {
-		body["ttl"] = fmt.Sprintf("%d", record.TTL)
-	}
-	if record.Priority != nil {
-		body["prio"] = fmt.Sprintf("%d", *record.Priority)
-	}
-	if record.Notes != "" {
-		body["notes"] = record.Notes
-	}
-
 	var resp struct {
 		apiResponse
 		ID any `json:"id"`
 	}
 
-	if err := s.client.do(ctx, fmt.Sprintf("/dns/create/%s", domain), body, &resp); err != nil {
+	if err := s.client.do(ctx, fmt.Sprintf("/dns/create/%s", domain), record.toAPIBody(), &resp); err != nil {
 		return "", err
 	}
 
-	// API returns ID as number or string depending on context
 	switch v := resp.ID.(type) {
 	case float64:
 		return fmt.Sprintf("%.0f", v), nil
@@ -112,26 +93,8 @@ func (s *DNSService) Create(ctx context.Context, domain string, record *DNSRecor
 //
 // Porkbun API docs: https://porkbun.com/api/json/v3/documentation#DNS%20Edit%20Record%20by%20Domain%20and%20ID
 func (s *DNSService) Edit(ctx context.Context, domain, recordID string, record *DNSRecord) error {
-	body := map[string]any{
-		"type":    record.Type,
-		"content": record.Content,
-	}
-
-	if record.Name != "" {
-		body["name"] = record.Name
-	}
-	if record.TTL > 0 {
-		body["ttl"] = fmt.Sprintf("%d", record.TTL)
-	}
-	if record.Priority != nil {
-		body["prio"] = fmt.Sprintf("%d", *record.Priority)
-	}
-	if record.Notes != "" {
-		body["notes"] = record.Notes
-	}
-
 	var resp apiResponse
-	return s.client.do(ctx, fmt.Sprintf("/dns/edit/%s/%s", domain, recordID), body, &resp)
+	return s.client.do(ctx, fmt.Sprintf("/dns/edit/%s/%s", domain, recordID), record.toAPIBody(), &resp)
 }
 
 // EditByNameType updates all records matching subdomain and type.

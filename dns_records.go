@@ -41,6 +41,26 @@ type DNSRecord struct {
 	Notes    string     `json:"notes,omitempty"`
 }
 
+func (r *DNSRecord) toAPIBody() map[string]any {
+	body := map[string]any{
+		"type":    r.Type,
+		"content": r.Content,
+	}
+	if r.Name != "" {
+		body["name"] = r.Name
+	}
+	if r.TTL > 0 {
+		body["ttl"] = fmt.Sprintf("%d", r.TTL)
+	}
+	if r.Priority != nil {
+		body["prio"] = fmt.Sprintf("%d", *r.Priority)
+	}
+	if r.Notes != "" {
+		body["notes"] = r.Notes
+	}
+	return body
+}
+
 // DNSRecordResponse represents a DNS record returned by the API.
 type DNSRecordResponse struct {
 	ID       string `json:"id"`
