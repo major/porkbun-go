@@ -11,11 +11,18 @@ linters:
     - staticcheck
     - unused
     - gosimple
-    - gofmt
-    - goimports
     - misspell
     - unconvert
     - unparam
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/major/porkbun-go
 
 issues:
   max-issues-per-linter: 0
