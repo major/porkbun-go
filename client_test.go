@@ -5,10 +5,8 @@ package porkbun
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"net/http"
-	"net/http/httptest"
 	"testing"
 )
 
@@ -84,20 +82,13 @@ func TestNewClientFromEnv(t *testing.T) {
 func TestClient_Ping(t *testing.T) {
 	t.Parallel()
 
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	client := testClient(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/ping" {
 			t.Errorf("unexpected path: %s", r.URL.Path)
 		}
+		writeJSON(t, w, successResponse(map[string]any{"yourIp": "1.2.3.4"}))
+	})
 
-		resp := map[string]any{
-			"status": "SUCCESS",
-			"yourIp": "1.2.3.4",
-		}
-		_ = json.NewEncoder(w).Encode(resp)
-	}))
-	defer server.Close()
-
-	client := NewClient("key", "secret", WithBaseURL(server.URL))
 	resp, err := client.Ping(context.Background())
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -126,14 +117,11 @@ func TestClient_CheckResponse_HTTPErrors(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			client := testClientNoRetry(t, func(w http.ResponseWriter, r *http.Request) {
 				w.WriteHeader(tt.statusCode)
-				resp := map[string]any{"status": "ERROR", "message": "error"}
-				_ = json.NewEncoder(w).Encode(resp)
-			}))
-			defer server.Close()
+				writeJSON(t, w, errorResponse("error"))
+			})
 
-			client := NewClient("key", "secret", WithBaseURL(server.URL), WithRetry(0, 0, 0))
 			_, err := client.Ping(context.Background())
 			if err == nil {
 				t.Fatal("expected error")
@@ -163,13 +151,10 @@ func TestClient_CheckResponse_APIErrors(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				resp := map[string]any{"status": "ERROR", "message": tt.message}
-				_ = json.NewEncoder(w).Encode(resp)
-			}))
-			defer server.Close()
+			client := testClientNoRetry(t, func(w http.ResponseWriter, r *http.Request) {
+				writeJSON(t, w, errorResponse(tt.message))
+			})
 
-			client := NewClient("key", "secret", WithBaseURL(server.URL), WithRetry(0, 0, 0))
 			_, err := client.Ping(context.Background())
 			if err == nil {
 				t.Fatal("expected error")
@@ -185,12 +170,10 @@ func TestClient_CheckResponse_APIErrors(t *testing.T) {
 func TestClient_InvalidJSONResponse(t *testing.T) {
 	t.Parallel()
 
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	client := testClientNoRetry(t, func(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte("not valid json"))
-	}))
-	defer server.Close()
+	})
 
-	client := NewClient("key", "secret", WithBaseURL(server.URL), WithRetry(0, 0, 0))
 	_, err := client.Ping(context.Background())
 	if err == nil {
 		t.Fatal("expected error for invalid JSON")
@@ -205,13 +188,9 @@ func TestClient_InvalidJSONResponse(t *testing.T) {
 func TestClient_ContextCancellation(t *testing.T) {
 	t.Parallel()
 
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		resp := map[string]any{"status": "SUCCESS", "yourIp": "1.2.3.4"}
-		_ = json.NewEncoder(w).Encode(resp)
-	}))
-	defer server.Close()
-
-	client := NewClient("key", "secret", WithBaseURL(server.URL))
+	client := testClient(t, func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(t, w, successResponse(map[string]any{"yourIp": "1.2.3.4"}))
+	})
 
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
