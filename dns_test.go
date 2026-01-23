@@ -36,7 +36,7 @@ func TestDNSService_List(t *testing.T) {
 				{"id": "456", "name": "www.example.com", "type": "A", "content": "1.2.3.5", "ttl": "600", "prio": "0"},
 			},
 		}
-		json.NewEncoder(w).Encode(resp)
+		_ = json.NewEncoder(w).Encode(resp)
 	})
 
 	records, err := client.DNS.List(context.Background(), "example.com")
@@ -61,7 +61,7 @@ func TestDNSService_Create(t *testing.T) {
 
 	client := testClient(t, func(w http.ResponseWriter, r *http.Request) {
 		var body map[string]any
-		json.NewDecoder(r.Body).Decode(&body)
+		_ = json.NewDecoder(r.Body).Decode(&body)
 
 		if body["type"] != "A" {
 			t.Errorf("expected type A, got %v", body["type"])
@@ -77,7 +77,7 @@ func TestDNSService_Create(t *testing.T) {
 			"status": "SUCCESS",
 			"id":     12345,
 		}
-		json.NewEncoder(w).Encode(resp)
+		_ = json.NewEncoder(w).Encode(resp)
 	})
 
 	record, err := NewARecord("1.2.3.4", WithName("www"))
@@ -104,7 +104,7 @@ func TestDNSService_Delete(t *testing.T) {
 		}
 
 		resp := map[string]any{"status": "SUCCESS"}
-		json.NewEncoder(w).Encode(resp)
+		_ = json.NewEncoder(w).Encode(resp)
 	})
 
 	err := client.DNS.Delete(context.Background(), "example.com", "123")
@@ -143,8 +143,7 @@ func TestNewARecord_InvalidIP(t *testing.T) {
 		t.Fatal("expected error for invalid IP")
 	}
 
-	var validationErr *ValidationError
-	if !isErrorType(err, &validationErr) {
+	if !isErrorType[*ValidationError](err) {
 		t.Errorf("expected ValidationError, got %T", err)
 	}
 }
@@ -157,8 +156,7 @@ func TestNewARecord_InvalidTTL(t *testing.T) {
 		t.Fatal("expected error for TTL below minimum")
 	}
 
-	var validationErr *ValidationError
-	if !isErrorType(err, &validationErr) {
+	if !isErrorType[*ValidationError](err) {
 		t.Errorf("expected ValidationError, got %T", err)
 	}
 }

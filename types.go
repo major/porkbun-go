@@ -9,13 +9,6 @@ type PingResponse struct {
 	YourIP string `json:"yourIp"`
 }
 
-// apiRequest is the base structure for all authenticated API requests.
-// It embeds the API credentials required by every Porkbun endpoint.
-type apiRequest struct {
-	APIKey    string `json:"apikey"`
-	SecretKey string `json:"secretapikey"`
-}
-
 // apiResponse is the base structure for all API responses.
 type apiResponse struct {
 	Status  string `json:"status"`
