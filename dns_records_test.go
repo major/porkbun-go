@@ -69,19 +69,6 @@ func TestNewCNAMERecord_Valid(t *testing.T) {
 	}
 }
 
-func TestNewCNAMERecord_EmptyContent(t *testing.T) {
-	t.Parallel()
-
-	_, err := NewCNAMERecord("")
-	if err == nil {
-		t.Fatal("expected error for empty content")
-	}
-
-	if !errors.Is(err, ErrValidation) {
-		t.Errorf("expected ErrValidation, got %v", err)
-	}
-}
-
 func TestNewALIASRecord_Valid(t *testing.T) {
 	t.Parallel()
 
@@ -92,19 +79,6 @@ func TestNewALIASRecord_Valid(t *testing.T) {
 
 	if record.Type != RecordTypeALIAS {
 		t.Errorf("expected type ALIAS, got %s", record.Type)
-	}
-}
-
-func TestNewALIASRecord_EmptyContent(t *testing.T) {
-	t.Parallel()
-
-	_, err := NewALIASRecord("")
-	if err == nil {
-		t.Fatal("expected error for empty content")
-	}
-
-	if !errors.Is(err, ErrValidation) {
-		t.Errorf("expected ErrValidation, got %v", err)
 	}
 }
 
@@ -121,19 +95,6 @@ func TestNewNSRecord_Valid(t *testing.T) {
 	}
 	if record.Name != "sub" {
 		t.Errorf("expected name sub, got %s", record.Name)
-	}
-}
-
-func TestNewNSRecord_EmptyContent(t *testing.T) {
-	t.Parallel()
-
-	_, err := NewNSRecord("")
-	if err == nil {
-		t.Fatal("expected error for empty content")
-	}
-
-	if !errors.Is(err, ErrValidation) {
-		t.Errorf("expected ErrValidation, got %v", err)
 	}
 }
 
@@ -156,32 +117,6 @@ func TestNewSRVRecord_Valid(t *testing.T) {
 	}
 }
 
-func TestNewSRVRecord_EmptyContent(t *testing.T) {
-	t.Parallel()
-
-	_, err := NewSRVRecord("", 10)
-	if err == nil {
-		t.Fatal("expected error for empty content")
-	}
-
-	if !errors.Is(err, ErrValidation) {
-		t.Errorf("expected ErrValidation, got %v", err)
-	}
-}
-
-func TestNewSRVRecord_NegativePriority(t *testing.T) {
-	t.Parallel()
-
-	_, err := NewSRVRecord("5 5060 sip.example.com", -1)
-	if err == nil {
-		t.Fatal("expected error for negative priority")
-	}
-
-	if !errors.Is(err, ErrValidation) {
-		t.Errorf("expected ErrValidation, got %v", err)
-	}
-}
-
 func TestNewTLSARecord_Valid(t *testing.T) {
 	t.Parallel()
 
@@ -198,19 +133,6 @@ func TestNewTLSARecord_Valid(t *testing.T) {
 	}
 }
 
-func TestNewTLSARecord_EmptyContent(t *testing.T) {
-	t.Parallel()
-
-	_, err := NewTLSARecord("")
-	if err == nil {
-		t.Fatal("expected error for empty content")
-	}
-
-	if !errors.Is(err, ErrValidation) {
-		t.Errorf("expected ErrValidation, got %v", err)
-	}
-}
-
 func TestNewCAARecord_Valid(t *testing.T) {
 	t.Parallel()
 
@@ -221,19 +143,6 @@ func TestNewCAARecord_Valid(t *testing.T) {
 
 	if record.Type != RecordTypeCAA {
 		t.Errorf("expected type CAA, got %s", record.Type)
-	}
-}
-
-func TestNewCAARecord_EmptyContent(t *testing.T) {
-	t.Parallel()
-
-	_, err := NewCAARecord("")
-	if err == nil {
-		t.Fatal("expected error for empty content")
-	}
-
-	if !errors.Is(err, ErrValidation) {
-		t.Errorf("expected ErrValidation, got %v", err)
 	}
 }
 
@@ -253,32 +162,6 @@ func TestNewHTTPSRecord_Valid(t *testing.T) {
 	}
 }
 
-func TestNewHTTPSRecord_EmptyContent(t *testing.T) {
-	t.Parallel()
-
-	_, err := NewHTTPSRecord("", 1)
-	if err == nil {
-		t.Fatal("expected error for empty content")
-	}
-
-	if !errors.Is(err, ErrValidation) {
-		t.Errorf("expected ErrValidation, got %v", err)
-	}
-}
-
-func TestNewHTTPSRecord_NegativePriority(t *testing.T) {
-	t.Parallel()
-
-	_, err := NewHTTPSRecord(".", -1)
-	if err == nil {
-		t.Fatal("expected error for negative priority")
-	}
-
-	if !errors.Is(err, ErrValidation) {
-		t.Errorf("expected ErrValidation, got %v", err)
-	}
-}
-
 func TestNewSVCBRecord_Valid(t *testing.T) {
 	t.Parallel()
 
@@ -295,32 +178,6 @@ func TestNewSVCBRecord_Valid(t *testing.T) {
 	}
 }
 
-func TestNewSVCBRecord_EmptyContent(t *testing.T) {
-	t.Parallel()
-
-	_, err := NewSVCBRecord("", 1)
-	if err == nil {
-		t.Fatal("expected error for empty content")
-	}
-
-	if !errors.Is(err, ErrValidation) {
-		t.Errorf("expected ErrValidation, got %v", err)
-	}
-}
-
-func TestNewSVCBRecord_NegativePriority(t *testing.T) {
-	t.Parallel()
-
-	_, err := NewSVCBRecord("target.example.com", -1)
-	if err == nil {
-		t.Fatal("expected error for negative priority")
-	}
-
-	if !errors.Is(err, ErrValidation) {
-		t.Errorf("expected ErrValidation, got %v", err)
-	}
-}
-
 func TestNewSSHFPRecord_Valid(t *testing.T) {
 	t.Parallel()
 
@@ -331,19 +188,6 @@ func TestNewSSHFPRecord_Valid(t *testing.T) {
 
 	if record.Type != RecordTypeSSHFP {
 		t.Errorf("expected type SSHFP, got %s", record.Type)
-	}
-}
-
-func TestNewSSHFPRecord_EmptyContent(t *testing.T) {
-	t.Parallel()
-
-	_, err := NewSSHFPRecord("")
-	if err == nil {
-		t.Fatal("expected error for empty content")
-	}
-
-	if !errors.Is(err, ErrValidation) {
-		t.Errorf("expected ErrValidation, got %v", err)
 	}
 }
 
@@ -395,5 +239,64 @@ func TestDNSRecordResponse_PriorityInt(t *testing.T) {
 	r2 := &DNSRecordResponse{Priority: "invalid"}
 	if r2.PriorityInt() != 0 {
 		t.Errorf("expected 0 for invalid priority, got %d", r2.PriorityInt())
+	}
+}
+
+func TestRecordConstructors_EmptyContent(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name   string
+		create func() (*DNSRecord, error)
+	}{
+		{"CNAME", func() (*DNSRecord, error) { return NewCNAMERecord("") }},
+		{"ALIAS", func() (*DNSRecord, error) { return NewALIASRecord("") }},
+		{"NS", func() (*DNSRecord, error) { return NewNSRecord("") }},
+		{"SRV", func() (*DNSRecord, error) { return NewSRVRecord("", 10) }},
+		{"TLSA", func() (*DNSRecord, error) { return NewTLSARecord("") }},
+		{"CAA", func() (*DNSRecord, error) { return NewCAARecord("") }},
+		{"HTTPS", func() (*DNSRecord, error) { return NewHTTPSRecord("", 1) }},
+		{"SVCB", func() (*DNSRecord, error) { return NewSVCBRecord("", 1) }},
+		{"SSHFP", func() (*DNSRecord, error) { return NewSSHFPRecord("") }},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			_, err := tt.create()
+			if err == nil {
+				t.Fatal("expected error for empty content")
+			}
+			if !errors.Is(err, ErrValidation) {
+				t.Errorf("expected ErrValidation, got %v", err)
+			}
+		})
+	}
+}
+
+func TestRecordConstructors_NegativePriority(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name   string
+		create func() (*DNSRecord, error)
+	}{
+		{"MX", func() (*DNSRecord, error) { return NewMXRecord("mail.example.com", -1) }},
+		{"SRV", func() (*DNSRecord, error) { return NewSRVRecord("5 5060 sip.example.com", -1) }},
+		{"HTTPS", func() (*DNSRecord, error) { return NewHTTPSRecord(".", -1) }},
+		{"SVCB", func() (*DNSRecord, error) { return NewSVCBRecord("target.example.com", -1) }},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			_, err := tt.create()
+			if err == nil {
+				t.Fatal("expected error for negative priority")
+			}
+			if !errors.Is(err, ErrValidation) {
+				t.Errorf("expected ErrValidation, got %v", err)
+			}
+		})
 	}
 }

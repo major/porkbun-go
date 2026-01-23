@@ -181,12 +181,3 @@ func TestNewMXRecord_Valid(t *testing.T) {
 		t.Errorf("expected priority 10, got %d", *record.Priority)
 	}
 }
-
-func TestNewMXRecord_NegativePriority(t *testing.T) {
-	t.Parallel()
-
-	_, err := NewMXRecord("mail.example.com", -1)
-	if err == nil {
-		t.Fatal("expected error for negative priority")
-	}
-}
