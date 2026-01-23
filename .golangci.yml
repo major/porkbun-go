@@ -17,9 +17,10 @@ linters:
     - unconvert
     - unparam
 
-settings:
+linters-settings:
   goimports:
-    local-prefixes: github.com/major/porkbun-go
+    local-prefixes:
+      - github.com/major/porkbun-go
 
 issues:
   max-issues-per-linter: 0
