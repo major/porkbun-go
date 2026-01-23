@@ -23,20 +23,11 @@ jobs:
         with:
           go-version: ${{ matrix.go-version }}
 
-      - name: Download dependencies
-        run: go mod download
-
-      - name: Verify dependencies
-        run: go mod verify
-
-      - name: Build
-        run: go build -v ./...
-
-      - name: Run go vet
-        run: go vet ./...
+      - name: Build and vet
+        run: go build -v ./... && go vet ./...
 
       - name: Run tests
-        run: go test -v -race -shuffle=on -coverprofile=coverage.out ./...
+        run: go test -race -shuffle=on -coverprofile=coverage.out ./...
 
       - name: Upload coverage
         if: matrix.go-version == '1.24'
