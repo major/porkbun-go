@@ -50,6 +50,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 )
 
@@ -371,23 +372,10 @@ func isErrorType[T any](err error) bool {
 }
 
 func containsAny(s string, substrs ...string) bool {
+	lower := strings.ToLower(s)
 	for _, sub := range substrs {
-		if len(s) >= len(sub) {
-			for i := 0; i <= len(s)-len(sub); i++ {
-				match := true
-				for j := 0; j < len(sub); j++ {
-					sc := s[i+j]
-					subc := sub[j]
-					// Case-insensitive comparison
-					if sc != subc && sc != subc+32 && sc != subc-32 {
-						match = false
-						break
-					}
-				}
-				if match {
-					return true
-				}
-			}
+		if strings.Contains(lower, strings.ToLower(sub)) {
+			return true
 		}
 	}
 	return false
